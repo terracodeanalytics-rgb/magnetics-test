@@ -1,0 +1,258 @@
+Build a full-stack application called "GAIA Magnetics" using the existing project structure as the foundation. The UI must strictly follow the layout and structure defined in the existing index.html file inside the frontend folder. Do not deviate from this layout. Treat index.html as the visual and structural reference for all pages and components.
+
+Use favicon.png as the application favicon and logo-dark.png as the company logo across the interface.
+
+The application must implement a complete geophysical workflow system with the following structure:
+
+Top navigation must include:
+Home, Project Setup, Analysis, Preview, Processing, Visualisation, Export
+
+A left sidebar must exist from Project Setup onward, showing:
+Projects → expandable → Tasks
+
+No dummy data should exist anywhere in the system. Every action must trigger real backend jobs and persist real data.
+
+---
+
+BACKEND REQUIREMENTS
+
+Use FastAPI for backend services.
+Deploy backend on Google Cloud Run under project:
+app-01-488817
+
+Use Firestore for:
+
+* Projects
+* Tasks
+* Configuration state
+* Processing status
+
+Use Cloud Storage (GCS) for:
+
+* Uploaded CSV files
+* Processed outputs
+* Visual outputs
+* Export files
+
+Use Pub/Sub to trigger asynchronous processing pipelines.
+
+Use Cloud Run Jobs for:
+
+* Data processing
+* Corrections
+* ML/Kriging/Hybrid modelling
+* Export generation
+
+Use Cloud Logging for:
+
+* Processing logs
+* Error tracking
+
+---
+
+AI INTEGRATION (AURORA)
+
+All AI features must use Vertex AI under project:
+app-01-488817-ai
+
+Claude Sonnet 4.6 is already enabled and must be used.
+
+Aurora must:
+
+* Read project context
+* Read task description
+* Read processing configuration
+* Read outputs (where applicable)
+
+Aurora must be available in:
+
+* Preview (to explain expected results)
+* Visualisation (to explain anomalies and patterns)
+* Export (to assist in report generation)
+
+Aurora responses must be contextual, not generic.
+
+---
+
+MAP INTEGRATION
+
+Use Google Maps API for map visualisation.
+
+The API key must be retrieved using the infrastructure project:
+app-01-488817
+
+Map must display:
+
+* Station coordinates
+* Spatial distribution
+* Magnetic trends
+
+---
+
+WORKFLOW IMPLEMENTATION
+
+Implement the following workflow strictly:
+
+1. HOME
+
+* Display core capabilities:
+  Aurora AI, Multi-format export, Interactive maps, Kriging, ML, Hybrid
+* Display visualisation capabilities:
+  Line charts, contour maps, heatmaps, 3D surfaces, RTP/Analytic maps
+* Display export formats:
+  CSV, PNG, PDF, GeoJSON, KML, XYZ, PPTX
+* Include company section for Terracode Analytics
+* Include “Start Project” button
+
+---
+
+2. PROJECT SETUP
+
+Project creation:
+
+* Project Name
+* Context (large text field, supports long-form input)
+
+Task creation:
+
+* Task Name
+* Task Description
+* Upload CSV → store in GCS
+* Column mapping (lat, long, magnetic field)
+* Station spacing + unit
+* Survey platform (ground or airborne)
+* Data state:
+  Raw OR Corrected
+  If corrected:
+  user selects applied corrections
+  system suggests missing corrections (non-blocking)
+* Processing mode (single or multi-line)
+* Scenario (explicit or sparse)
+
+---
+
+3. ANALYSIS
+
+Three independent sections:
+
+Corrections:
+
+* Diurnal
+* IGRF
+* Filtering
+* Lag
+* Heading
+
+Prediction Modelling:
+
+* Kriging
+* Machine Learning (XGBoost)
+* Hybrid
+
+Processing Add-ons:
+
+* RTP
+* Analytic signal
+* EMAG2
+* Uncertainty mapping
+
+All selections must be stored in Firestore.
+
+---
+
+4. PREVIEW
+
+Display full configuration summary.
+
+Aurora must:
+
+* Analyze project context + task + config
+* Explain expected outputs
+* Highlight risks or limitations
+
+User can proceed or go back.
+
+---
+
+5. PROCESSING
+
+Trigger pipeline using Pub/Sub.
+
+Pipeline must run via Cloud Run Jobs:
+
+Steps:
+
+* Data validation
+* Data cleaning
+* Apply corrections
+* Explicit:
+  split into train.csv and predict.csv
+* Sparse:
+  generate grid → predict.csv
+* Run modelling:
+  ML → XGBoost regression (lat, long → magnetic)
+  Kriging → geostatistical interpolation
+  Hybrid → combine both
+* Apply add-ons
+* Save outputs to GCS
+
+UI must show:
+
+* Step-by-step pipeline status
+* Logs
+* Map preview
+
+---
+
+6. VISUALISATION
+
+Load outputs from GCS.
+
+Provide toggle views:
+
+* Heatmap
+* Contour
+* 3D surface
+* Map view
+
+Allow:
+
+* Download PNG, JPG, PDF
+
+Aurora must:
+
+* Answer questions
+* Explain anomalies
+* Provide interpretation based on context + outputs
+
+---
+
+7. EXPORT
+
+Allow export in:
+
+* CSV
+* GeoJSON
+* KML / KMZ
+* GDB (feature class)
+* PDF report
+* Word report
+* PPTX (AI-generated)
+
+Exports must be generated via Cloud Run Jobs and stored in GCS.
+
+---
+
+GENERAL RULES
+
+* No placeholder data
+* No mocked APIs
+* All processing must be real
+* All UI actions must connect to backend
+* Maintain clean, enterprise UI structure
+* Ensure state persistence across tabs
+* Ensure modular and scalable code structure
+
+---
+
+The system must feel like a professional geophysical workflow platform, not a demo application.
